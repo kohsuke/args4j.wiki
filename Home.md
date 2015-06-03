@@ -2,7 +2,7 @@
 
 Sample code for how to use Args4J has been provided on the author's website here: [http://args4j.kohsuke.org/sample.html](http://args4j.kohsuke.org/sample.html).
 
-The content is being copy / pasted below so it is retained with the source code repository.  Specific jar fiel references have been updated to the latest release (args4j-2.32.jar as of 2015/06/02).
+The content is being copy / pasted below so it is retained with the source code repository.  Specific jar file references have been updated to the latest release (args4j-2.32.jar as of 2015/06/02).
 
 ***
 ## Prepare your environment
