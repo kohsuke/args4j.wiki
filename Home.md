@@ -2,7 +2,7 @@
 
 Sample code for how to use Args4J has been provided on the author's website here: [http://args4j.kohsuke.org/sample.html](http://args4j.kohsuke.org/sample.html).
 
-The content is being copy / pasted below so it is retained with the source code repository.
+The content is being copy / pasted below so it is retained with the source code repository.  Specific jar fiel references have been updated to the latest release (args4j-2.32.jar as of 2015/06/02).
 
 ***
 ## Prepare your environment
@@ -16,7 +16,7 @@ Because we only want to have a very small example, we use only one single direct
 ***
 ## Implementing pure business logic
 
-Create the business bean Business.java. At this point, it only contains the business logic. To run this logic, we want a run() method.
+Create the business bean `Business.java`. At this point, it only contains the business logic. To run this logic, we want a `run()` method.
 	
 	import java.io.File;
 	public class Business {
@@ -37,7 +37,7 @@ Create the business bean Business.java. At this point, it only contains the busi
 	}
 
 Compile the sources
-	javac -classpath .;args4j-2.0.5.jar Business.java
+	javac -classpath .;args4j-2.32.jar Business.java
 ***
 ## Start the class
 
@@ -45,99 +45,110 @@ Now we have three options for setting the field from the command line:
 
 1. implement a main-method and the command line parsing for our own
 2. implement a main-method and use args4j for parsing
-3. use the starter class
+3. use the `starter class`
 
-Okay...because this is a sample, the first method isn't the right solution here ;-) In the first step we just use the Starter.
+Okay...because this is a sample, the first method isn't the right solution here ;-) In the first step we just use the `Starter`.
 
-***
-## Start the class
+Start the class
 
-`java -classpath .;args4j-2.0.5.jar -Dmainclass=Business org.kohsuke.args4j.Starter`
+`java -classpath .;args4j-2.32.jar -Dmainclass=Business org.kohsuke.args4j.Starter`
 and we get
 
-Business-Logic
-- name: null
-- file: null
-What happened? The starter class had a look into the Java system property mainclass loads that class, instantiates it, and executes their run() method. We provide the classpath so the Java VM could find the starter class and our business class.
+	Business-Logic
+	- name: null
+	- file: null
+
+What happened? The starter class had a look into the Java system property mainclass loads that class, instantiates it, and executes their `run()` method. We provide the `classpath `so the Java VM could find the starter class and our business class.
 
 Next, let's try to start the class with arguments:
 
-java -classpath .;args4j-2.0.5.jar -Dmainclass=Business org.kohsuke.args4j.Starter -name "Hrld" -file args4j-2.0.5.jar
+	java -classpath .;args4j-2.32.jar -Dmainclass=Business org.kohsuke.args4j.Starter -name "Hrld" -file args4j-2.32.jar
+
 which results in
 
-"-name" is not a valid option
-Business
-Adding Args4J Annotations
+	"-name" is not a valid option
+	Business
+***
+## Adding Args4J Annotations
 
 Well, we don't have any annotations to handle the command line parameters yet. Let's fix that:
 
-    ...
-    import org.kohsuke.args4j.Option;
-    ...
-    @Option(name="-name",usage="Sets a name")
-    public String name;
-    ...
-    @Option(name="-file",usage="Sets a file if that is present")
-    public void setFile(File f) { 
-    ...
-Recompile and try the start again
+	    ...
+	    import org.kohsuke.args4j.Option;
+	    ...
+	    @Option(name="-name",usage="Sets a name")
+	    public String name;
+	    ...
+	    @Option(name="-file",usage="Sets a file if that is present")
+	    public void setFile(File f) { 
+	    ...
 
-Business-Logic
-- name: Hello World
-- file: C:\temp\args4j-sample\args4j-2.0.5.jar
+Recompile and try the start again
+	
+	Business-Logic
+	- name: Hello World
+	- file: C:\temp\args4j-sample\args4j-2.32.jar
+
 So far so good.
 
 What is with wrong parameters?
 
-java -classpath .;args4j-2.0.5.jar -Dmainclass=Business org.kohsuke.args4j.Starter -wrong
+	java -classpath .;args4j-2.32.jar -Dmainclass=Business org.kohsuke.args4j.Starter -wrong
+
 which outputs
 
-"-wrong" is not a valid option
-Business [options]
- -file FILE : Sets a file if that is present
- -name VAL  : Sets a name
+	"-wrong" is not a valid option
+	Business [options]
+	 -file FILE : Sets a file if that is present
+	 -name VAL  : Sets a name
+
 Again—what happened?
 
-args4j throws a CmdLineException when we wrote an incorrect parameter (-wrong). The starter class catches this and prints a help message: the classname and an [Option] (since we have some @Options in the code). (Since we don't have an @Argument, that line is not Business [options] arguments.)
+args4j throws a `CmdLineException` when we wrote an incorrect parameter (`-wrong`). The starter class catches this and prints a help message: the classname and an `[Option]` (since we have some `@Option`s in the code). (Since we don't have an `@Argument`, that line is not `Business [options] arguments`.)
 
-Then it shows the possible options, as given by the parser's printUsage() method.
+Then it shows the possible options, as given by the parser's `printUsage()` method.
 
-As you can see, we added an @Option to an attribute and to a setter method. Using this with attributes is the simplest way to use args4j. But if you wanted to do some checks (e.g. our file existence check), you could add the annotation to a setter.
+As you can see, we added an `@Option` to an attribute and to a setter method. Using this with attributes is the simplest way to use args4j. But if you wanted to do some checks (e.g. our file existence check), you could add the annotation to a setter.
 
-Enhancing the parsing
+***
+## Enhancing the parsing
 
 If you want to have more control over parsing and error handling, don't use the starter. Use CmdLineParser directly.
 
 Here are the main steps:
 
-    import org.kohsuke.args4j.CmdLineParser;
-    import org.kohsuke.args4j.CmdLineException;
-    ...
-    public static void main(String[] args) {
-        Business bean = new Business();
-        CmdLineParser parser = new CmdLineParser(bean);
-        try {
-                parser.parseArgument(args);
-                bean.run();
-        } catch (CmdLineException e) {
-            // handling of wrong arguments
-            System.err.println(e.getMessage());
-            parser.printUsage(System.err);
-        }
-    }
-Since we're not using the Starter, we also have to supply the main method and start it. So, after compiling, we could start that with:
+	    import org.kohsuke.args4j.CmdLineParser;
+	    import org.kohsuke.args4j.CmdLineException;
+	    ...
+	    public static void main(String[] args) {
+	        Business bean = new Business();
+	        CmdLineParser parser = new CmdLineParser(bean);
+	        try {
+	                parser.parseArgument(args);
+	                bean.run();
+	        } catch (CmdLineException e) {
+	            // handling of wrong arguments
+	            System.err.println(e.getMessage());
+	            parser.printUsage(System.err);
+	        }
+	    }
 
-java -classpath .;args4j-2.0.5.jar Business -name "Hello World" -file args4j-2.0.5.jar
+Since we're not using the `Starter`, we also have to supply the main method and start it. So, after compiling, we could start that with:
+
+	java -classpath .;args4j-2.32.jar Business -name "Hello World" -file args4j-2.32.jar
+
 and we get
 
-Business-Logic
-- name: Hello World
-- file: C:\temp\args4j-sample\args4j-2.0.5.jar
+	Business-Logic
+	- name: Hello World
+	- file: C:\temp\args4j-sample\args4j-2.32.jar
+
 The error case from above
 
-java -classpath .;args4j-2.0.5.jar Business -wrong
+	java -classpath .;args4j-2.32.jar Business -wrong
+
 results in
 
-"-wrong" is not a valid option
- -file FILE : Sets a file if that is present
- -name VAL  : Sets a name
+	"-wrong" is not a valid option
+	 -file FILE : Sets a file if that is present
+	 -name VAL  : Sets a name
